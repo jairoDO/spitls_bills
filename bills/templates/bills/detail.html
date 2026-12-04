@@ -1,0 +1,55 @@
+{% extends "bills/base.html" %}
+{% load money %}
+{% block title %}Dinner settlement · Split the bill{% endblock %}
+{% block content %}
+<h1>Dinner settlement</h1>
+<p class="muted">
+  Receipt total <strong>{{ bill.total_cents|euros }}</strong> · Discount {{ bill.discount_cents|euros }}
+  {% if bill.tax_cents %} · {% if bill.tax_treatment == "included" %}Included tax{% else %}Added tax{% endif %} {{ bill.tax_cents|euros }}{% endif %}
+</p>
+<section class="panel">
+  <h2>Who transfers what</h2>
+  {% if transfers %}
+  <ul>
+    {% for sender, receiver, amount in transfers %}
+      <li>{{ sender }} pays {{ receiver }} <strong class="amount">{{ amount|euros }}</strong></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p>Everyone’s payment covers their share.</p>{% endif %}
+</section>
+<section class="panel">
+  <h2>Breakdown by person</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Person</th><th scope="col">Adjusted items</th><th scope="col">Share</th><th scope="col">Already paid</th><th scope="col">Balance</th></tr></thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>
+          <th scope="row">{{ row.name }}</th>
+          <td>
+            {% if row.items %}
+            <ul class="items">
+            {% for item in row.items %}<li>{{ item.item.name }} <span class="amount">{{ item.share_cents|euros }}</span></li>{% endfor %}
+            </ul>
+            {% else %}—{% endif %}
+          </td>
+          <td class="amount">{{ row.share|euros }}</td>
+          <td class="amount">{{ row.paid|euros }}</td>
+          <td>{% if row.owes %}Owes <strong class="amount">{{ row.owes|euros }}</strong>{% elif row.receives %}Receives <strong class="amount">{{ row.receives|euros }}</strong>{% else %}Settled{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% if bill.notes %}<section class="panel"><h2>Notes</h2><p>{{ bill.notes|linebreaksbr }}</p></section>{% endif %}
+<details class="panel">
+  <summary>Sources and payment evidence</summary>
+  <h3>Receipt</h3><pre>{{ bill.receipt_text }}</pre>
+  <h3>Group chat</h3><pre>{{ bill.chat_text }}</pre>
+  {% for row in rows %}{% for payment in row.payments %}
+    {% if payment.evidence %}<p><strong>{{ row.name }}</strong> — {{ payment.evidence }}</p>{% endif %}
+  {% endfor %}{% endfor %}
+</details>
+<a href="{% url 'intake' %}">Split another bill</a>
+{% endblock %}

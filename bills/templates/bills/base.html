@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Split the bill{% endblock %}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f5f5ef; color: #172a23; font: 16px/1.55 system-ui, sans-serif; }
+    header { border-bottom: 1px solid #d6ded5; background: #fff; }
+    header > div, main { max-width: 68rem; margin: auto; padding: 1rem 1.35rem; }
+    header a { font-weight: 750; text-decoration: none; }
+    main { padding-top: clamp(1.5rem, 5vw, 3.5rem); padding-bottom: 4rem; }
+    a { color: #14563c; }
+    h1, h2, h3 { line-height: 1.2; }
+    h1 { margin: 0 0 .6rem; font-size: clamp(2rem, 6vw, 3.1rem); letter-spacing: -.05em; }
+    h2 { margin-top: 0; font-size: 1.25rem; }
+    p { margin: 0 0 1rem; }
+    main > p { max-width: 54ch; }
+    .panel { background: #fff; border: 1px solid #d6ded5; border-radius: .85rem; padding: 1.25rem; margin: 1.25rem 0; }
+    .intake { max-width: 44rem; }
+    .columns { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem; align-items: start; }
+    .columns .panel { margin: .75rem 0; }
+    label { display: block; font-weight: 650; margin: .9rem 0 .3rem; }
+    textarea, input[type=file] { width: 100%; padding: .65rem; border: 1px solid #84988e; border-radius: .45rem; font: inherit; }
+    textarea { display: block; resize: vertical; }
+    textarea.json-editor, pre { font: .91rem/1.5 ui-monospace, monospace; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    summary { cursor: pointer; font-weight: 650; }
+    .actions { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin-top: 1rem; }
+    button { background: #12583d; color: #fff; border: 1px solid #12583d; border-radius: .5rem; padding: .65rem 1rem; font: inherit; font-weight: 700; cursor: pointer; }
+    button.secondary { color: #12583d; background: #fff; }
+    button:disabled { opacity: .65; cursor: wait; }
+    :focus-visible { outline: 3px solid #286cc9; outline-offset: 3px; }
+    .muted { color: #465950; }
+    .errorlist, .notice { color: #8c3419; }
+    .notice { background: #fff1de; border-radius: .5rem; padding: .65rem .85rem; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { padding: .7rem .55rem; text-align: left; border-bottom: 1px solid #d6ded5; vertical-align: top; }
+    .amount { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    ul.items { margin: 0; padding-left: 1rem; }
+    @media (max-width: 45rem) { .columns { grid-template-columns: 1fr; } }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header><div><a href="{% url 'intake' %}">Split the bill</a></div></header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

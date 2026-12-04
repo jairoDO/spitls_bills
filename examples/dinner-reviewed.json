@@ -1,0 +1,19 @@
+{
+  "people": ["Ana", "Luis", "Marta", "Pablo", "Sara"],
+  "items": [
+    {"name": "Menú del día", "price_cents": 4050, "consumers": ["Ana", "Luis", "Marta"]},
+    {"name": "Paella marisco", "price_cents": 3200, "consumers": ["Pablo", "Sara"]},
+    {"name": "Rioja crianza", "price_cents": 2200, "consumers": ["Ana", "Luis", "Pablo", "Sara"]},
+    {"name": "Agua mineral", "price_cents": 440, "consumers": ["Marta", "Sara"]},
+    {"name": "Tarta de queso", "price_cents": 650, "consumers": ["Ana", "Marta", "Pablo", "Sara"]},
+    {"name": "Café solo", "price_cents": 320, "consumers": ["Ana", "Pablo"]}
+  ],
+  "discount_cents": 1086,
+  "tax_cents": 889,
+  "tax_treatment": "included",
+  "total_cents": 9774,
+  "payments": [
+    {"person": "Ana", "amount_cents": 9774, "evidence": "I paid €97.74 by card."}
+  ],
+  "notes": "The discount applies to the whole table. The receipt lists €8.89 of VAT already included in the total. The cake is shared equally because portion sizes are unknown. The proposed cash tip is excluded."
+}

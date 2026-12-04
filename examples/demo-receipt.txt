@@ -1,0 +1,13 @@
+FICTIONAL DINNER — SAMPLE RECEIPT
+
+3  Menú del día       40,50
+1  Paella marisco     32,00
+1  Rioja crianza      22,00
+2  Agua mineral        4,40
+1  Tarta de queso      6,50
+2  Café solo           3,20
+
+SUBTOTAL             108,60
+DISCOUNT 10%          -10,86
+TOTAL                 97,74
+IVA 10% incluido       8,89

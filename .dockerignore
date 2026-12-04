@@ -1,0 +1,11 @@
+.git
+.venv
+.env
+.env.*
+**/__pycache__
+**/*.py[cod]
+**/*.sqlite3*
+.DS_Store
+/README.md
+/receipt.txt
+/group-chat.md

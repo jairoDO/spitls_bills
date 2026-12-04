@@ -1,0 +1,107 @@
+{% extends "bills/base.html" %}
+{% block head %}
+<style>
+  .analysis-status:empty { margin: 0; }
+  .analysis-status[data-state="pending"] {
+    max-width: 44rem; padding: .7rem .85rem; border-radius: .5rem; background: #e4f0e8;
+  }
+  .analysis-status[data-state="pending"]::before {
+    content: ""; display: inline-block; vertical-align: -.13em; margin-right: .55rem;
+    width: .9em; height: .9em; border: 2px solid currentColor; border-right-color: transparent;
+    border-radius: 50%; animation: analysis-spin .75s linear infinite;
+  }
+  @keyframes analysis-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .analysis-status[data-state="pending"]::before { animation: none; }
+  }
+</style>
+{% endblock %}
+{% block content %}
+<h1>Split a dinner bill</h1>
+<p class="muted">Upload the receipt and paste what everyone said they had. You’ll review the suggested split before it’s saved.</p>
+<p id="analysis-status" class="analysis-status" role="status" aria-atomic="true"></p>
+<section class="panel intake" aria-label="Receipt and chat">
+  <form method="post" action="{% url 'intake' %}" enctype="multipart/form-data" data-analysis-form>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <label for="{{ form.receipt.id_for_label }}">{{ form.receipt.label }}</label>
+    {{ form.receipt.errors }}
+    {{ form.receipt }}
+    <label for="{{ form.chat.id_for_label }}">{{ form.chat.label }}</label>
+    {{ form.chat.errors }}
+    {{ form.chat }}
+    <div class="actions"><button type="submit">Analyze receipt and chat</button></div>
+  </form>
+</section>
+<div class="actions" id="sample-actions">
+  <form method="post" action="{% url 'sample' %}" data-analysis-form>
+    {% csrf_token %}
+    <button class="secondary" type="submit">Analyze the sample dinner</button>
+  </form>
+  <form method="post" action="{% url 'reviewed_sample' %}">
+    {% csrf_token %}
+    <button class="secondary" type="submit">Open the reviewed example</button>
+  </form>
+</div>
+<script type="module">
+  const analysisForms = document.querySelectorAll("[data-analysis-form]");
+  const submitButtons = document.querySelectorAll("[data-analysis-form] button, #sample-actions button");
+  const status = document.querySelector("#analysis-status");
+  let pending;
+
+  function resetAnalysis() {
+    if (!pending) return;
+    pending.form.removeAttribute("aria-busy");
+    pending.button.textContent = pending.label;
+    submitButtons.forEach((button) => { button.disabled = false; });
+    pending = undefined;
+  }
+
+  async function analyze(event) {
+    event.preventDefault();
+    if (pending) return;
+
+    const form = event.currentTarget;
+    const body = new FormData(form);
+    const button = event.submitter || form.querySelector("button[type=submit]");
+    pending = { form, button, label: button.textContent };
+    form.setAttribute("aria-busy", "true");
+    submitButtons.forEach((control) => { control.disabled = true; });
+    button.textContent = "Analyzing…";
+    status.dataset.state = "pending";
+    status.classList.remove("notice");
+    status.textContent = "Ollama is reading the receipt and chat. This can take a moment.";
+
+    let errorMessage = "Analysis could not finish. Your inputs are still here. Please try again.";
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        body,
+        headers: { Accept: "application/json" },
+      });
+      if (response.status === 422) {
+        const { errors } = await response.json();
+        errorMessage = Object.values(errors).flat().map(({ message }) => message).join(" ") || errorMessage;
+      }
+      if (!response.ok) throw new Error();
+      const { review_url: reviewUrl } = await response.json();
+      if (!reviewUrl) throw new Error();
+      window.location.assign(reviewUrl);
+    } catch {
+      resetAnalysis();
+      status.dataset.state = "error";
+      status.classList.add("notice");
+      status.textContent = errorMessage;
+      button.focus();
+    }
+  }
+
+  analysisForms.forEach((form) => form.addEventListener("submit", analyze));
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted || !pending) return;
+    resetAnalysis();
+    status.textContent = "";
+    delete status.dataset.state;
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "bills/base.html" %}
+{% block title %}Review the dinner · Split the bill{% endblock %}
+{% block content %}
+<h1>Review the dinner</h1>
+<p class="muted">Check the names, receipt amounts and recorded payments. Shared items are split equally among their listed consumers.</p>
+{% if bill.extraction_issue %}
+  <p class="notice" role="status">{{ bill.extraction_issue }}</p>
+{% elif bill.model_name %}
+  <p class="notice">Suggested by {{ bill.model_name }}. Check each item against the sources.</p>
+{% endif %}
+<div class="columns">
+  <form class="panel" method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <p class="muted">Use integer cents. Set the tax treatment to <code>included</code> or <code>added</code>. Keep proposed tips in notes.</p>
+    <label for="{{ form.details.id_for_label }}">{{ form.details.label }}</label>
+    {{ form.details.errors }}
+    {{ form.details }}
+    <div class="actions"><button type="submit">Confirm and calculate</button></div>
+  </form>
+  <div>
+    <details open class="panel"><summary>Receipt</summary><pre>{{ bill.receipt_text }}</pre></details>
+    <details open class="panel"><summary>Group chat</summary><pre>{{ bill.chat_text }}</pre></details>
+  </div>
+</div>
+{% endblock %}
